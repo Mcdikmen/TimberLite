@@ -78,6 +78,11 @@ You need JDK 25. Gradle is downloaded by the wrapper.
 Bug reports, ideas and pull requests are welcome. Translations are especially appreciated: copy
 `src/main/resources/lang/en.yml` to a file named after your language code and open a pull request.
 
+## Support
+
+TimberLite is free. If it is useful on your server, you can support its development on
+[GitHub Sponsors](https://github.com/sponsors/Mcdikmen). Thank you!
+
 ## License
 
 [MIT](LICENSE)
