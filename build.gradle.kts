@@ -1,26 +1,49 @@
 plugins {
     java
+    id("com.gradleup.shadow") version "9.6.1"
     id("xyz.jpenilla.run-paper") version "3.1.0"
 }
 
 group = "dev.timberlite"
-version = "1.0.0"
-description = "Modern, smart and visual tree felling for Paper servers."
+version = "1.1.0"
+description = "Modern, smart and visual tree felling for Spigot, Paper and Folia servers."
 
-val paperApi = "26.1.2.build.74-stable"
+// The oldest supported server version. The plugin is compiled against this API so it runs on 1.21.x through 26.x.
+val spigotApi = "1.21.1-R0.1-SNAPSHOT"
+val paperApi = "1.21.1-R0.1-SNAPSHOT"
+val adventure = "4.26.1"
+val adventurePlatform = "4.4.1"
 
 repositories {
     mavenCentral()
+    maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
     maven("https://repo.papermc.io/repository/maven-public/")
 }
 
-dependencies {
-    compileOnly("io.papermc.paper:paper-api:$paperApi")
+// Folia-only code (region and entity schedulers). It is compiled against the Paper API and loaded only on Folia,
+// so the main code can stay on the plain Spigot API.
+val folia: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output
+}
 
-    testImplementation("io.papermc.paper:paper-api:$paperApi")
+dependencies {
+    compileOnly("org.spigotmc:spigot-api:$spigotApi")
+
+    implementation("net.kyori:adventure-api:$adventure")
+    implementation("net.kyori:adventure-text-minimessage:$adventure")
+    implementation("net.kyori:adventure-platform-bukkit:$adventurePlatform")
+
+    "foliaCompileOnly"("io.papermc.paper:paper-api:$paperApi")
+
+    testImplementation("org.spigotmc:spigot-api:$spigotApi")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+configurations {
+    // The Folia code also sees the main dependencies (Adventure) but must not pull in the Spigot API.
+    named("foliaCompileClasspath") { extendsFrom(getByName("implementation")) }
 }
 
 java {
@@ -28,9 +51,10 @@ java {
 }
 
 tasks {
-    compileJava {
+    withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
-        options.release = 25
+        // Minecraft 1.21.x servers run on Java 21.
+        options.release = 21
     }
 
     processResources {
@@ -41,7 +65,21 @@ tasks {
     }
 
     jar {
+        enabled = false
+    }
+
+    shadowJar {
         archiveBaseName = "TimberLite"
+        archiveClassifier = ""
+        from(folia.output)
+        // Relocate the bundled libraries so they never clash with the server's or another plugin's copy.
+        relocate("net.kyori", "dev.timberlite.lib.kyori")
+        exclude("META-INF/maven/**", "META-INF/versions/**/module-info.class", "module-info.class")
+        mergeServiceFiles()
+    }
+
+    assemble {
+        dependsOn(shadowJar)
     }
 
     test {
@@ -49,6 +87,6 @@ tasks {
     }
 
     runServer {
-        minecraftVersion("26.1.2")
+        minecraftVersion("1.21.1")
     }
 }

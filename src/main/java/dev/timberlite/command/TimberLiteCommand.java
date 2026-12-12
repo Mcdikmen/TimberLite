@@ -1,68 +1,110 @@
 package dev.timberlite.command;
 
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.timberlite.TimberLitePlugin;
 import dev.timberlite.config.Options.PreviewMode;
 import dev.timberlite.tree.ScanResult;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
-import io.papermc.paper.command.brigadier.Commands;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.block.Block;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 
-/** {@code /timberlite} (alias {@code /tl}). */
-public final class TimberLiteCommand {
+/** {@code /timberlite} (alias {@code /tl}), declared in plugin.yml. */
+public final class TimberLiteCommand implements TabExecutor {
 
-    private TimberLiteCommand() {
+    private static final int SINGLE_SUCCESS = 1;
+
+    private final TimberLitePlugin plugin;
+
+    public TimberLiteCommand(TimberLitePlugin plugin) {
+        this.plugin = plugin;
     }
 
-    public static LiteralCommandNode<CommandSourceStack> build(TimberLitePlugin plugin) {
-        return Commands.literal("timberlite")
-                .requires(src -> src.getSender().hasPermission("timberlite.use"))
-                .executes(ctx -> help(plugin, ctx.getSource().getSender()))
-                .then(Commands.literal("toggle")
-                        .requires(src -> src.getSender().hasPermission("timberlite.toggle"))
-                        .executes(ctx -> toggle(plugin, ctx.getSource().getSender())))
-                .then(Commands.literal("preview")
-                        .requires(src -> src.getSender().hasPermission("timberlite.preview"))
-                        .executes(ctx -> help(plugin, ctx.getSource().getSender()))
-                        .then(Commands.argument("mode", StringArgumentType.word())
-                                .suggests((ctx, builder) -> {
-                                    for (PreviewMode mode : PreviewMode.values()) {
-                                        builder.suggest(mode.name().toLowerCase(Locale.ROOT));
-                                    }
-                                    return builder.buildFuture();
-                                })
-                                .executes(ctx -> preview(plugin, ctx.getSource().getSender(),
-                                        StringArgumentType.getString(ctx, "mode")))))
-                .then(Commands.literal("info")
-                        .requires(src -> src.getSender().hasPermission("timberlite.admin"))
-                        .executes(ctx -> info(plugin, ctx.getSource().getSender())))
-                .then(Commands.literal("reload")
-                        .requires(src -> src.getSender().hasPermission("timberlite.admin"))
-                        .executes(ctx -> {
-                            plugin.reloadAll();
-                            plugin.messages().send(ctx.getSource().getSender(), "reload-done");
-                            return Command.SINGLE_SUCCESS;
-                        }))
-                .build();
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!sender.hasPermission("timberlite.use")) {
+            plugin.messages().send(sender, "no-permission");
+            return true;
+        }
+        if (args.length == 0) {
+            help(plugin, sender);
+            return true;
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        String permission = permissionFor(sub);
+        if (permission == null) {
+            help(plugin, sender);
+            return true;
+        }
+        if (!sender.hasPermission(permission)) {
+            plugin.messages().send(sender, "no-permission");
+            return true;
+        }
+        switch (sub) {
+            case "toggle" -> toggle(plugin, sender);
+            case "preview" -> {
+                if (args.length < 2) {
+                    help(plugin, sender);
+                } else {
+                    preview(plugin, sender, args[1]);
+                }
+            }
+            case "info" -> info(plugin, sender);
+            case "reload" -> {
+                plugin.reloadAll();
+                plugin.messages().send(sender, "reload-done");
+            }
+            default -> help(plugin, sender);
+        }
+        return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        List<String> options = new ArrayList<>();
+        if (!sender.hasPermission("timberlite.use")) {
+            return options;
+        }
+        if (args.length == 1) {
+            for (String sub : List.of("toggle", "preview", "info", "reload")) {
+                if (sender.hasPermission(permissionFor(sub))) {
+                    options.add(sub);
+                }
+            }
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("preview") && sender.hasPermission("timberlite.preview")) {
+            for (PreviewMode mode : PreviewMode.values()) {
+                options.add(mode.name().toLowerCase(Locale.ROOT));
+            }
+        }
+        String typed = args[args.length - 1].toLowerCase(Locale.ROOT);
+        options.removeIf(option -> !option.startsWith(typed));
+        return options;
+    }
+
+    private static String permissionFor(String sub) {
+        return switch (sub) {
+            case "toggle" -> "timberlite.toggle";
+            case "preview" -> "timberlite.preview";
+            case "info", "reload" -> "timberlite.admin";
+            default -> null;
+        };
     }
 
     private static int help(TimberLitePlugin plugin, CommandSender sender) {
-        sender.sendMessage(plugin.messages().component(sender, "help",
-                Placeholder.unparsed("version", plugin.getPluginMeta().getVersion())));
+        plugin.messages().sendRaw(sender, plugin.messages().component(sender, "help",
+                Placeholder.unparsed("version", plugin.getDescription().getVersion())));
         if (sender instanceof Player player) {
             String state = plugin.playerSettings().isEnabled(player) ? "state-on" : "state-off";
             plugin.messages().send(player, "status",
                     Placeholder.component("state", plugin.messages().component(player, state)),
                     Placeholder.unparsed("mode", modeName(plugin, player, plugin.playerSettings().preview(player))));
         }
-        return Command.SINGLE_SUCCESS;
+        return SINGLE_SUCCESS;
     }
 
     private static int toggle(TimberLitePlugin plugin, CommandSender sender) {
@@ -73,7 +115,7 @@ public final class TimberLiteCommand {
         boolean enabled = !plugin.playerSettings().isEnabled(player);
         plugin.playerSettings().setEnabled(player, enabled);
         plugin.messages().send(player, enabled ? "toggle-on" : "toggle-off");
-        return Command.SINGLE_SUCCESS;
+        return SINGLE_SUCCESS;
     }
 
     private static int preview(TimberLitePlugin plugin, CommandSender sender, String raw) {
@@ -93,7 +135,7 @@ public final class TimberLiteCommand {
         }
         plugin.playerSettings().setPreview(player, mode);
         plugin.messages().send(player, "preview-mode", Placeholder.unparsed("mode", modeName(plugin, player, mode)));
-        return Command.SINGLE_SUCCESS;
+        return SINGLE_SUCCESS;
     }
 
     private static int info(TimberLitePlugin plugin, CommandSender sender) {
@@ -117,7 +159,7 @@ public final class TimberLiteCommand {
                 Placeholder.unparsed("logs", String.valueOf(logs)),
                 Placeholder.unparsed("leaves", String.valueOf(leaves)),
                 Placeholder.unparsed("natural", String.valueOf(natural)));
-        return Command.SINGLE_SUCCESS;
+        return SINGLE_SUCCESS;
     }
 
     private static String modeName(TimberLitePlugin plugin, Player player, PreviewMode mode) {

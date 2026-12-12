@@ -6,19 +6,19 @@ import dev.timberlite.config.PluginConfig;
 import dev.timberlite.tree.BlockPos;
 import dev.timberlite.tree.Tree;
 import dev.timberlite.util.Effects;
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import dev.timberlite.util.TaskHandle;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Leaves;
 import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
@@ -48,7 +48,7 @@ public final class AnimatedFeller implements Feller {
         final float axisZ;
         final Runnable done;
         int elapsed;
-        ScheduledTask task;
+        TaskHandle task;
 
         FallingTree(FellContext ctx, Location pivot, Location stump, List<Part> parts, float axisX, float axisZ, Runnable done) {
             this.ctx = ctx;
@@ -130,7 +130,7 @@ public final class AnimatedFeller implements Feller {
         return new Part(display, offset, drops, data, log);
     }
 
-    private void tick(FallingTree tree, ScheduledTask task) {
+    private void tick(FallingTree tree, TaskHandle task) {
         PluginConfig.Felling cfg = plugin.settings().felling();
         tree.elapsed += STEP;
         if (tree.elapsed > cfg.animDuration()) {
@@ -149,6 +149,14 @@ public final class AnimatedFeller implements Feller {
             part.display().setInterpolationDuration(STEP);
             part.display().setTransformation(new Transformation(translation, new Quaternionf(rotation), ONE, new Quaternionf()));
         }
+    }
+
+    private static List<LivingEntity> nearbyLiving(World world, Location at, double radius) {
+        List<LivingEntity> living = new ArrayList<>();
+        for (Entity entity : world.getNearbyEntities(at, radius, radius, radius, e -> e instanceof LivingEntity)) {
+            living.add((LivingEntity) entity);
+        }
+        return living;
     }
 
     private static Quaternionf rotation(FallingTree tree, float angle) {
@@ -170,7 +178,7 @@ public final class AnimatedFeller implements Feller {
             highest = Math.max(highest, part.offset().y);
 
             boolean landingSafe = world.isChunkLoaded(landing.getBlockX() >> 4, landing.getBlockZ() >> 4)
-                    && Bukkit.isOwnedByCurrentRegion(landing);
+                    && plugin.scheduling().isOwned(landing);
             Location dropAt = cfg.dropLocation() == DropLocation.LANDING && landingSafe ? landing : tree.stump;
             plugin.drops().give(tree.ctx.player(), dropAt, part.drops());
 
@@ -180,7 +188,7 @@ public final class AnimatedFeller implements Feller {
                     particleBudget -= cfg.particlesPerLog();
                 }
                 if (cfg.fallingDamage() > 0) {
-                    for (LivingEntity entity : world.getNearbyLivingEntities(landing, 0.8)) {
+                    for (LivingEntity entity : nearbyLiving(world, landing, 0.8)) {
                         if (!entity.equals(tree.ctx.player()) && hit.add(entity)) {
                             entity.damage(cfg.fallingDamage(), tree.ctx.player());
                         }

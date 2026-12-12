@@ -17,7 +17,9 @@ public enum TreeSpecies {
     DARK_OAK(Kind.OVERWORLD, set(DARK_OAK_LOG), set(DARK_OAK_WOOD), set(), set(DARK_OAK_LEAVES), DARK_OAK_SAPLING),
     MANGROVE(Kind.OVERWORLD, set(MANGROVE_LOG), set(MANGROVE_WOOD), set(MANGROVE_ROOTS), set(MANGROVE_LEAVES), MANGROVE_PROPAGULE),
     CHERRY(Kind.OVERWORLD, set(CHERRY_LOG), set(CHERRY_WOOD), set(), set(CHERRY_LEAVES), CHERRY_SAPLING),
-    PALE_OAK(Kind.OVERWORLD, set(PALE_OAK_LOG), set(PALE_OAK_WOOD), set(), set(PALE_OAK_LEAVES), PALE_OAK_SAPLING),
+    // Pale oak was added in 1.21.4, so it is looked up by name and stays empty on older servers.
+    PALE_OAK(Kind.OVERWORLD, set(named("PALE_OAK_LOG")), set(named("PALE_OAK_WOOD")), set(),
+            set(named("PALE_OAK_LEAVES")), named("PALE_OAK_SAPLING")),
     CRIMSON(Kind.NETHER, set(CRIMSON_STEM), set(CRIMSON_HYPHAE), set(), set(NETHER_WART_BLOCK, SHROOMLIGHT), CRIMSON_FUNGUS),
     WARPED(Kind.NETHER, set(WARPED_STEM), set(WARPED_HYPHAE), set(), set(WARPED_WART_BLOCK, SHROOMLIGHT), WARPED_FUNGUS),
     HUGE_MUSHROOM(Kind.MUSHROOM, set(MUSHROOM_STEM), set(), set(), set(RED_MUSHROOM_BLOCK, BROWN_MUSHROOM_BLOCK), null);
@@ -92,9 +94,19 @@ public enum TreeSpecies {
         return false;
     }
 
-    private static Set<Material> set(Material... materials) {
+    /** Null entries (materials missing on this server version) are skipped. */
+    private static Set<Material> set(@Nullable Material... materials) {
         EnumSet<Material> set = EnumSet.noneOf(Material.class);
-        set.addAll(java.util.Arrays.asList(materials));
+        for (Material material : materials) {
+            if (material != null) {
+                set.add(material);
+            }
+        }
         return set;
+    }
+
+    /** A material that only exists on newer server versions, or null. */
+    private static @Nullable Material named(String name) {
+        return Material.getMaterial(name);
     }
 }

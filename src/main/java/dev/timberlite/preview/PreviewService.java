@@ -8,7 +8,7 @@ import dev.timberlite.tree.BlockPos;
 import dev.timberlite.tree.ScanResult;
 import dev.timberlite.tree.Tree;
 import dev.timberlite.tree.TreeSpecies;
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import dev.timberlite.util.TaskHandle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +34,7 @@ import org.joml.Vector3f;
 public final class PreviewService {
 
     private static final class Session {
-        ScheduledTask task;
+        TaskHandle task;
         UUID world;
         BlockPos target;
         long scannedAt;
@@ -143,7 +143,7 @@ public final class PreviewService {
             if (count++ >= cfg.maxBlocks()) {
                 break;
             }
-            if (!Bukkit.isOwnedByCurrentRegion(world, pos.x() >> 4, pos.z() >> 4)) {
+            if (!plugin.scheduling().isOwned(world, pos.x() >> 4, pos.z() >> 4)) {
                 continue;
             }
             Block block = pos.block(world);

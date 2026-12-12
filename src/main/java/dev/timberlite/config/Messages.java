@@ -8,6 +8,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -19,6 +22,8 @@ import org.bukkit.plugin.Plugin;
 /**
  * Language files in {@code plugins/TimberLite/lang/}. English is the base: any key missing from
  * another language falls back to the bundled en.yml.
+ *
+ * <p>Text is sent through the bundled Adventure platform, so MiniMessage works on Spigot as well as Paper.
  */
 public final class Messages {
 
@@ -30,9 +35,16 @@ public final class Messages {
     private String defaultLanguage = "en";
     private boolean perPlayerLocale;
     private Component prefix = Component.empty();
+    private final BukkitAudiences audiences;
 
     public Messages(Plugin plugin) {
         this.plugin = plugin;
+        this.audiences = BukkitAudiences.create(plugin);
+    }
+
+    /** Releases the Adventure platform (plugin disable). */
+    public void close() {
+        audiences.close();
     }
 
     public void reload(PluginConfig.General general) {
@@ -70,12 +82,14 @@ public final class Messages {
 
     private YamlConfiguration languageFor(CommandSender sender) {
         if (perPlayerLocale && sender instanceof Player player) {
-            Locale locale = player.locale();
-            YamlConfiguration exact = languages.get(locale.toString().toLowerCase(Locale.ROOT));
+            // The client locale looks like "tr_tr" or "en_us".
+            String locale = player.getLocale().toLowerCase(Locale.ROOT);
+            YamlConfiguration exact = languages.get(locale);
             if (exact != null) {
                 return exact;
             }
-            YamlConfiguration byLanguage = languages.get(locale.getLanguage().toLowerCase(Locale.ROOT));
+            int separator = locale.indexOf('_');
+            YamlConfiguration byLanguage = languages.get(separator < 0 ? locale : locale.substring(0, separator));
             if (byLanguage != null) {
                 return byLanguage;
             }
@@ -96,6 +110,27 @@ public final class Messages {
 
     /** Sends a chat message with the configured prefix. */
     public void send(CommandSender sender, String key, TagResolver... resolvers) {
-        sender.sendMessage(prefix.append(component(sender, key, resolvers)));
+        audience(sender).sendMessage(prefix.append(component(sender, key, resolvers)));
+    }
+
+    /** Sends a chat message without the prefix. */
+    public void sendRaw(CommandSender sender, Component message) {
+        audience(sender).sendMessage(message);
+    }
+
+    public void actionBar(Player player, Component message) {
+        audiences.player(player).sendActionBar(message);
+    }
+
+    public void showBossBar(Player player, BossBar bar) {
+        audiences.player(player).showBossBar(bar);
+    }
+
+    public void hideBossBar(Player player, BossBar bar) {
+        audiences.player(player).hideBossBar(bar);
+    }
+
+    private Audience audience(CommandSender sender) {
+        return audiences.sender(sender);
     }
 }

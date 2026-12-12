@@ -44,7 +44,7 @@ public final class LeafHandler {
         World world = ctx.world();
         TreeSpecies species = ctx.tree().species();
         for (BlockPos pos : leaves) {
-            if (!Bukkit.isOwnedByCurrentRegion(world, pos.x() >> 4, pos.z() >> 4)) {
+            if (!plugin.scheduling().isOwned(world, pos.x() >> 4, pos.z() >> 4)) {
                 continue;
             }
             Block block = pos.block(world);
@@ -78,7 +78,7 @@ public final class LeafHandler {
                     continue;
                 }
                 queue.set(i, null);
-                if (!Bukkit.isOwnedByCurrentRegion(world, pos.x() >> 4, pos.z() >> 4)
+                if (!plugin.scheduling().isOwned(world, pos.x() >> 4, pos.z() >> 4)
                         || !world.isChunkLoaded(pos.x() >> 4, pos.z() >> 4)) {
                     continue;
                 }
@@ -92,8 +92,11 @@ public final class LeafHandler {
                         continue;
                     }
                 }
-                if (new LeavesDecayEvent(block).callEvent()) {
-                    block.breakNaturally(true);
+                LeavesDecayEvent decay = new LeavesDecayEvent(block);
+                Bukkit.getPluginManager().callEvent(decay);
+                if (!decay.isCancelled()) {
+                    // Silent, like vanilla leaf decay; drops (saplings, apples) follow the loot table.
+                    block.breakNaturally();
                 }
             }
             if (!remaining) {

@@ -3,7 +3,7 @@ package dev.timberlite.tree;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import org.bukkit.Bukkit;
+import dev.timberlite.util.Scheduling;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
@@ -17,9 +17,11 @@ public final class WorldBlockView implements BlockView {
 
     private final World world;
     private final PlacedBlockTracker tracker;
+    private final Scheduling scheduling;
     private final Map<Long, Set<Long>> placedCache = new HashMap<>();
 
-    public WorldBlockView(World world, PlacedBlockTracker tracker) {
+    public WorldBlockView(World world, PlacedBlockTracker tracker, Scheduling scheduling) {
+        this.scheduling = scheduling;
         this.world = world;
         this.tracker = tracker;
     }
@@ -30,7 +32,7 @@ public final class WorldBlockView implements BlockView {
         }
         int cx = x >> 4;
         int cz = z >> 4;
-        return world.isChunkLoaded(cx, cz) && Bukkit.isOwnedByCurrentRegion(world, cx, cz);
+        return world.isChunkLoaded(cx, cz) && scheduling.isOwned(world, cx, cz);
     }
 
     @Override

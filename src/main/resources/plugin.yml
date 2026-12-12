@@ -1,11 +1,17 @@
 name: TimberLite
 version: '${version}'
 main: dev.timberlite.TimberLitePlugin
-api-version: '26.1'
+api-version: '1.21'
 folia-supported: true
 description: '${description}'
 author: Mcdikmen
 softdepend: [WorldGuard, GriefPrevention, Lands, Towny, CoreProtect]
+
+commands:
+  timberlite:
+    description: TimberLite main command.
+    usage: /<command> [toggle|preview|info|reload]
+    aliases: [tl]
 
 permissions:
   timberlite.use:

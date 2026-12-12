@@ -30,6 +30,7 @@ cooldown: "<red>Başka bir ağaç kesmek için <white><seconds> sn</white> bekle
 
 reload-done: "<green>Ayar ve dil dosyaları yeniden yüklendi."
 players-only: "<red>Bu komutu yalnızca oyuncular kullanabilir."
+no-permission: "<red>Bunun için yetkin yok."
 
 info-none: "<red>Bir bloğa bakmıyorsun."
 info-result: "<gray>Sonuç: <white><status></white> <dark_gray>|</dark_gray> <gray>Tür: <white><species></white> <dark_gray>|</dark_gray> <gray>Kütük: <white><logs></white> <dark_gray>|</dark_gray> <gray>Yaprak: <white><leaves></white> <gray>(doğal: <white><natural></white>)"

@@ -19,14 +19,18 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.EntityEffect;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.event.player.PlayerItemBreakEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -61,7 +65,7 @@ public final class FellService {
     }
 
     public ScanResult scan(Block block) {
-        WorldBlockView view = new WorldBlockView(block.getWorld(), plugin.placedTracker());
+        WorldBlockView view = new WorldBlockView(block.getWorld(), plugin.placedTracker(), plugin.scheduling());
         return scanner.scan(view, BlockPos.of(block), plugin.settings().detection());
     }
 
@@ -136,7 +140,7 @@ public final class FellService {
         int needed = heavy.hitsNeeded(tree);
         if (needed > 1 && !player.hasPermission("timberlite.bypass.heavy") && !heavy.hit(player, tree, needed)) {
             event.setCancelled(true);
-            cfg.balance().hitSound().play(block.getLocation().toCenterLocation());
+            cfg.balance().hitSound().play(block.getLocation().add(0.5, 0.5, 0.5));
             return;
         }
 
@@ -149,7 +153,9 @@ public final class FellService {
             try {
                 Iterator<BlockPos> it = logs.iterator();
                 while (it.hasNext()) {
-                    if (!new BlockBreakEvent(it.next().block(block.getWorld()), player).callEvent()) {
+                    BlockBreakEvent extra = new BlockBreakEvent(it.next().block(block.getWorld()), player);
+                    Bukkit.getPluginManager().callEvent(extra);
+                    if (extra.isCancelled()) {
                         it.remove();
                         partial = true;
                     }
@@ -220,28 +226,51 @@ public final class FellService {
         }
         int damage = extraLogs * cfg.durabilityPerLog();
         if (damage > 0) {
-            if (cfg.respectUnbreaking()) {
-                player.damageItemStack(EquipmentSlot.HAND, damage);
-            } else {
-                ItemStack tool = player.getInventory().getItemInMainHand();
-                if (tool.getItemMeta() instanceof Damageable meta && !meta.isUnbreakable()) {
-                    int max = meta.hasMaxDamage() ? meta.getMaxDamage() : tool.getType().getMaxDurability();
-                    if (meta.getDamage() + damage >= max) {
-                        player.getInventory().setItemInMainHand(null);
-                    } else {
-                        meta.setDamage(meta.getDamage() + damage);
-                        tool.setItemMeta(meta);
-                    }
-                }
-            }
+            damageTool(player, damage, cfg.respectUnbreaking());
         }
         if (cfg.exhaustionPerLog() > 0) {
             player.setExhaustion(player.getExhaustion() + extraLogs * cfg.exhaustionPerLog());
         }
     }
 
+    /** Damages the axe in the main hand like vanilla does, so other plugins see a {@link PlayerItemDamageEvent}. */
+    private void damageTool(Player player, int damage, boolean respectUnbreaking) {
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        if (!(tool.getItemMeta() instanceof Damageable meta) || meta.isUnbreakable()) {
+            return;
+        }
+        if (respectUnbreaking) {
+            // Vanilla: each point of damage is used with a chance of 1 / (Unbreaking level + 1).
+            int level = tool.getEnchantmentLevel(Enchantment.UNBREAKING);
+            int kept = 0;
+            for (int i = 0; i < damage; i++) {
+                if (level <= 0 || ThreadLocalRandom.current().nextInt(level + 1) == 0) {
+                    kept++;
+                }
+            }
+            damage = kept;
+        }
+        if (damage <= 0) {
+            return;
+        }
+        PlayerItemDamageEvent event = new PlayerItemDamageEvent(player, tool, damage);
+        Bukkit.getPluginManager().callEvent(event);
+        if (event.isCancelled() || event.getDamage() <= 0) {
+            return;
+        }
+        int max = meta.hasMaxDamage() ? meta.getMaxDamage() : tool.getType().getMaxDurability();
+        if (meta.getDamage() + event.getDamage() >= max) {
+            Bukkit.getPluginManager().callEvent(new PlayerItemBreakEvent(player, tool));
+            player.getInventory().setItemInMainHand(null);
+            player.playEffect(EntityEffect.BREAK_EQUIPMENT_MAIN_HAND);
+        } else {
+            meta.setDamage(meta.getDamage() + event.getDamage());
+            tool.setItemMeta(meta);
+        }
+    }
+
     private Vector fallDirection(Player player, Block block) {
-        Vector away = block.getLocation().toCenterLocation().toVector().subtract(player.getLocation().toVector()).setY(0);
+        Vector away = block.getLocation().add(0.5, 0.5, 0.5).toVector().subtract(player.getLocation().toVector()).setY(0);
         if (away.lengthSquared() < 1.0E-4) {
             away = player.getLocation().getDirection().setY(0);
         }

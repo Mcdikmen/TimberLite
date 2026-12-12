@@ -1,9 +1,9 @@
 # TimberLite
 
-**Modern, smart and visual tree felling for Paper servers.**
+**Modern, smart and visual tree felling for Spigot, Paper and Folia servers.**
 Break the bottom log of a tree and watch the whole tree fall over, without ever touching your players' log houses.
 
-![Paper 26.1+](https://img.shields.io/badge/Paper-26.1%2B-blue) ![Folia](https://img.shields.io/badge/Folia-supported-green) ![Java 25](https://img.shields.io/badge/Java-25-orange) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
+![Minecraft 1.21–26.x](https://img.shields.io/badge/Minecraft-1.21%E2%80%9326.x-blue) ![Spigot | Paper | Folia](https://img.shields.io/badge/Spigot%20%7C%20Paper%20%7C%20Folia-supported-green) ![Java 21+](https://img.shields.io/badge/Java-21%2B-orange) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
 
 ## Features
 
@@ -20,8 +20,9 @@ Break the bottom log of a tree and watch the whole tree fall over, without ever 
 
 ## Requirements
 
-- Paper (or a fork such as Purpur or Folia) **26.1 or newer**
-- Java 25
+- Spigot, Paper or a fork such as Purpur or Folia, Minecraft **1.21 to 26.x**
+- Java 21 or newer (whatever your server version needs)
+- Pale oak trees are felled on 1.21.4 and newer, where they exist
 
 ## Installation
 

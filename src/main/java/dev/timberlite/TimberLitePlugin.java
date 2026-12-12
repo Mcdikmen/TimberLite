@@ -11,9 +11,8 @@ import dev.timberlite.preview.PreviewService;
 import dev.timberlite.tree.PlacedBlockTracker;
 import dev.timberlite.util.PlayerSettings;
 import dev.timberlite.util.Scheduling;
-import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.io.File;
-import java.util.List;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class TimberLitePlugin extends JavaPlugin {
@@ -32,7 +31,7 @@ public final class TimberLitePlugin extends JavaPlugin {
         saveDefaultConfig();
         ConfigUpdater.merge(this, "config.yml", new File(getDataFolder(), "config.yml"));
 
-        scheduling = new Scheduling(this);
+        scheduling = Scheduling.create(this);
         messages = new Messages(this);
         playerSettings = new PlayerSettings(this, this::settings);
         placedTracker = new PlacedBlockTracker(this);
@@ -43,8 +42,12 @@ public final class TimberLitePlugin extends JavaPlugin {
         preview = new PreviewService(this);
 
         getServer().getPluginManager().registerEvents(new TimberListener(this), this);
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
-                event.registrar().register(TimberLiteCommand.build(this), "TimberLite main command", List.of("tl")));
+        PluginCommand command = getCommand("timberlite");
+        if (command != null) {
+            TimberLiteCommand executor = new TimberLiteCommand(this);
+            command.setExecutor(executor);
+            command.setTabCompleter(executor);
+        }
 
         preview.startAll();
     }
@@ -56,6 +59,9 @@ public final class TimberLitePlugin extends JavaPlugin {
         }
         if (fellService != null) {
             fellService.shutdown();
+        }
+        if (messages != null) {
+            messages.close();
         }
     }
 

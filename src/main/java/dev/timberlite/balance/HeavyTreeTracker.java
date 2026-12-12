@@ -67,7 +67,7 @@ public final class HeavyTreeTracker {
                 for (int i = 0; i < b.barLength(); i++) {
                     bar = bar.append(i < filled ? filledPart : emptyPart);
                 }
-                player.sendActionBar(plugin.messages().component(player, "heavy-progress",
+                plugin.messages().actionBar(player, plugin.messages().component(player, "heavy-progress",
                         Placeholder.component("bar", bar), Placeholder.unparsed("percent", percent)));
             }
             case BOSS_BAR -> {
@@ -76,7 +76,7 @@ public final class HeavyTreeTracker {
                         id -> BossBar.bossBar(name, 0f, BossBar.Color.YELLOW, BossBar.Overlay.NOTCHED_10));
                 bar.name(name);
                 bar.progress((float) Math.clamp(ratio, 0.0, 1.0));
-                player.showBossBar(bar);
+                plugin.messages().showBossBar(player, bar);
                 long hitTime = progress.get(player.getUniqueId()).lastHit();
                 plugin.scheduling().runFor(player, b.resetSeconds() * 20L + 1, () -> {
                     Progress current = progress.get(player.getUniqueId());
@@ -94,7 +94,7 @@ public final class HeavyTreeTracker {
         progress.remove(player.getUniqueId());
         BossBar bar = bars.remove(player.getUniqueId());
         if (bar != null) {
-            player.hideBossBar(bar);
+            plugin.messages().hideBossBar(player, bar);
         }
     }
 }

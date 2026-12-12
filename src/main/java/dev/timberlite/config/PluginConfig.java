@@ -18,8 +18,6 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.logging.Logger;
-import net.kyori.adventure.key.InvalidKeyException;
-import net.kyori.adventure.key.Key;
 import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -249,12 +247,10 @@ public record PluginConfig(
 
         SoundSpec sound(String path, String defName, float defVolume, float defPitch) {
             String name = c.getString(path + ".name", defName);
-            Key key;
-            try {
-                key = Key.key(name);
-            } catch (InvalidKeyException e) {
+            NamespacedKey key = NamespacedKey.fromString(name.trim().toLowerCase(Locale.ROOT));
+            if (key == null) {
                 log.warning("Invalid sound name '" + name + "' for " + path);
-                key = Key.key(defName);
+                key = NamespacedKey.fromString(defName);
             }
             return new SoundSpec(key, (float) c.getDouble(path + ".volume", defVolume),
                     (float) c.getDouble(path + ".pitch", defPitch));
