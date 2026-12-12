@@ -1,0 +1,41 @@
+# TimberLite mesajları - Türkçe
+# Biçim: MiniMessage (https://docs.papermc.io/adventure/minimessage/format)
+
+help: |-
+  <green><bold>TimberLite</bold></green> <gray>v<version>
+  <yellow>/tl toggle</yellow> <dark_gray>-</dark_gray> <gray>Ağaç kesmeyi kendin için aç veya kapat
+  <yellow>/tl preview [always|sneak|off]</yellow> <dark_gray>-</dark_gray> <gray>Ağaç çerçevesi modunu değiştir
+  <yellow>/tl info</yellow> <dark_gray>-</dark_gray> <gray>Baktığın ağacı incele
+  <yellow>/tl reload</yellow> <dark_gray>-</dark_gray> <gray>Ayar ve dil dosyalarını yeniden yükle
+status: "<gray>Ağaç kesme: <state> <dark_gray>|</dark_gray> <gray>Önizleme: <yellow><mode>"
+state-on: "<green>AÇIK"
+state-off: "<red>KAPALI"
+mode-always: "her zaman"
+mode-sneak: "eğilirken"
+mode-off: "kapalı"
+
+toggle-on: "<green>Ağaç kesme açıldı."
+toggle-off: "<red>Ağaç kesme kapatıldı."
+preview-mode: "<gray>Önizleme modu <yellow><mode></yellow> olarak ayarlandı."
+preview-disabled: "<red>Bu sunucuda ağaç önizlemesi kapalı."
+
+heavy-progress: "<gold>Kesiliyor <bar> <white>%<percent>"
+heavy-bar-filled: "<gold>▮"
+heavy-bar-empty: "<dark_gray>▮"
+heavy-bossbar: "<gold>Kesiliyor <white>%<percent>"
+
+tool-too-weak: "<red>Baltan bu ağacı kesmek için fazla yıpranmış."
+partially-protected: "<yellow>Bazı kütükler korumalı alanda olduğu için kesilmedi."
+cooldown: "<red>Başka bir ağaç kesmek için <white><seconds> sn</white> bekle."
+
+reload-done: "<green>Ayar ve dil dosyaları yeniden yüklendi."
+players-only: "<red>Bu komutu yalnızca oyuncular kullanabilir."
+
+info-none: "<red>Bir bloğa bakmıyorsun."
+info-result: "<gray>Sonuç: <white><status></white> <dark_gray>|</dark_gray> <gray>Tür: <white><species></white> <dark_gray>|</dark_gray> <gray>Kütük: <white><logs></white> <dark_gray>|</dark_gray> <gray>Yaprak: <white><leaves></white> <gray>(doğal: <white><natural></white>)"
+status-ok: "<green>kesilebilir"
+status-not-a-log: "kütük değil"
+status-placed: "<red>oyuncu tarafından konmuş"
+status-too-big: "<red>çok büyük"
+status-not-natural: "<red>doğal bir ağaç değil"
+status-not-base: "<red>en alttaki kütük değil"

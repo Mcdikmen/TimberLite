@@ -1,0 +1,170 @@
+# ─────────────────────────────────────────────────────────────
+#  TimberLite configuration
+#  Every value can be changed and applied in-game with /tl reload.
+#  New options are added automatically on update; your values are kept.
+# ─────────────────────────────────────────────────────────────
+config-version: 1
+
+general:
+  # Default language file from plugins/TimberLite/lang/ (en, tr, or your own file name).
+  language: en
+  # Use each player's client language when a matching file exists (e.g. tr for Turkish clients).
+  per-player-locale: false
+  # Prefix put in front of chat messages (MiniMessage format).
+  prefix: "<dark_green>[<green>TimberLite</green>]</dark_green> "
+  # Print extra information to the console.
+  debug: false
+
+activation:
+  # ALWAYS = every log break fells the tree
+  # SNEAK  = only while sneaking
+  # STAND  = only while NOT sneaking (sneak to break a single log)
+  mode: SNEAK
+  # Whether felling is on for players who never used /tl toggle.
+  default-enabled: true
+  # Game modes where felling works.
+  allowed-gamemodes: [SURVIVAL, ADVENTURE]
+  worlds:
+    # BLACKLIST = works everywhere except the listed worlds
+    # WHITELIST = works only in the listed worlds
+    mode: BLACKLIST
+    list: []
+  # Ticks a player must wait between two fellings (20 ticks = 1 second, 0 = off).
+  cooldown-ticks: 0
+
+tools:
+  # Accept every vanilla axe.
+  use-axe-tag: true
+  # Additional items that can fell trees, e.g. [SHEARS].
+  extra-materials: []
+
+detection:
+  # The most logs a single tree may have. Bigger structures are ignored.
+  max-logs: 256
+  # The most leaves that are collected for a tree.
+  max-leaves: 1024
+  # Maximum horizontal distance (in blocks) from the broken log.
+  max-radius: 12
+  # Maximum height (in blocks) above the broken log.
+  max-height: 64
+  # A tree needs at least this many natural (non player-placed) leaves.
+  # This protects log houses and builds from being felled.
+  min-natural-leaves: 4
+  # Follow diagonal connections (needed for acacia and dark oak branches).
+  diagonal-search: true
+  # Count bark-on-all-sides "wood" blocks as part of the tree.
+  include-wood-blocks: true
+  include-mangrove-roots: true
+  include-nether-trees: true
+  include-huge-mushrooms: true
+  # Remember logs placed by players and never fell them.
+  track-placed-logs: true
+  # Only fell when the lowest log of the tree is broken.
+  only-from-base: false
+
+felling:
+  # INSTANT    = the whole tree breaks at once
+  # SEQUENTIAL = logs break one after another
+  # ANIMATED   = the tree falls over realistically
+  mode: ANIMATED
+  sequential:
+    interval-ticks: 1
+    blocks-per-step: 2
+    # TOP_DOWN | BOTTOM_UP
+    order: TOP_DOWN
+  animated:
+    duration-ticks: 25
+    # LINEAR | EASE_IN | EASE_IN_OUT
+    easing: EASE_IN
+    # Let the leaves fall together with the logs.
+    include-leaves: true
+    # The most blocks animated per tree; extra leaves are handled by the leaves mode.
+    max-animated-blocks: 400
+    # AWAY_FROM_PLAYER | TOWARDS_PLAYER | RANDOM
+    direction: AWAY_FROM_PLAYER
+    # Damage dealt to entities hit by the falling tree (in half hearts, 0 = off).
+    falling-damage: 0.0
+    # LANDING = items drop where the tree lands, BASE = at the stump
+    drop-location: LANDING
+  effects:
+    sound:
+      enabled: true
+      fall: { name: "minecraft:block.wood.break", volume: 1.0, pitch: 0.6 }
+      land: { name: "minecraft:entity.generic.big_fall", volume: 1.0, pitch: 0.8 }
+    particles:
+      enabled: true
+      # Any Bukkit particle name. BLOCK uses the texture of the broken block.
+      type: BLOCK
+      count-per-log: 6
+
+preview:
+  enabled: true
+  # Default for players who never used /tl preview: ALWAYS | SNEAK | OFF
+  default-mode: SNEAK
+  # How far (in blocks) the player can look at a tree.
+  range: 6.0
+  update-interval-ticks: 4
+  # How long a scanned tree is reused before scanning again.
+  cache-seconds: 2
+  # The most outlined blocks per tree.
+  max-blocks: 128
+  # Size of the outline compared to a block (1.0 = same size).
+  outline-scale: 1.002
+  colors:
+    ok: "#55FF55"
+    heavy: "#FFD955"
+    blocked: "#FF5555"
+
+balance:
+  # Durability used for every extra log (the broken log uses vanilla durability).
+  durability-per-log: 1
+  # Let the Unbreaking enchantment reduce the durability cost.
+  respect-unbreaking: true
+  # Refuse to fell a tree if the axe would break doing it.
+  prevent-tool-break: true
+  # Hunger exhaustion added for every extra log (vanilla block breaking = 0.005).
+  exhaustion-per-log: 0.025
+  heavy-trees:
+    # Big trees need several hits before they fall.
+    enabled: true
+    # Every hit "chops" this many logs. Trees with more logs need more hits.
+    logs-per-hit: 24
+    # Progress is lost when the player stops hitting for this long.
+    reset-after-seconds: 5
+    # ACTION_BAR | BOSS_BAR | NONE
+    progress-display: ACTION_BAR
+    bar-length: 10
+    hit-sound: { name: "minecraft:block.wood.hit", volume: 1.0, pitch: 0.5 }
+
+leaves:
+  # NONE       = leave the leaves alone (they decay slowly like vanilla)
+  # FAST_DECAY = leaves decay within a few seconds and drop saplings/apples normally
+  # BREAK      = leaves break together with the tree
+  mode: FAST_DECAY
+  fast-decay:
+    min-delay-ticks: 10
+    max-delay-ticks: 60
+
+replant:
+  enabled: true
+  # FREE      = saplings are planted for free
+  # INVENTORY = a sapling is taken from the player's inventory
+  source: FREE
+  delay-ticks: 20
+  # Only plant on ground where the sapling could be placed by hand.
+  require-valid-soil: true
+
+drops:
+  # Put drops directly into the player's inventory.
+  auto-pickup: false
+  # What happens to items that do not fit: DROP | DELETE
+  overflow: DROP
+  # Apply Fortune and Silk Touch of the axe to every log.
+  respect-enchantments: true
+  # Extra experience given for each felled tree (0 = off).
+  experience: 0
+
+compatibility:
+  # Fire a block break event for every log so protection plugins (WorldGuard,
+  # GriefPrevention, Lands, Towny) can block it and loggers (CoreProtect) can record it.
+  fire-break-events: true

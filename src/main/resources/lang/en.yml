@@ -1,0 +1,42 @@
+# TimberLite messages - English
+# Format: MiniMessage (https://docs.papermc.io/adventure/minimessage/format)
+# Copy this file with a new name (e.g. de.yml) to add your own language.
+
+help: |-
+  <green><bold>TimberLite</bold></green> <gray>v<version>
+  <yellow>/tl toggle</yellow> <dark_gray>-</dark_gray> <gray>Turn tree felling on or off for yourself
+  <yellow>/tl preview [always|sneak|off]</yellow> <dark_gray>-</dark_gray> <gray>Change your tree outline mode
+  <yellow>/tl info</yellow> <dark_gray>-</dark_gray> <gray>Inspect the tree you are looking at
+  <yellow>/tl reload</yellow> <dark_gray>-</dark_gray> <gray>Reload the config and language files
+status: "<gray>Tree felling: <state> <dark_gray>|</dark_gray> <gray>Preview: <yellow><mode>"
+state-on: "<green>ON"
+state-off: "<red>OFF"
+mode-always: "always"
+mode-sneak: "while sneaking"
+mode-off: "off"
+
+toggle-on: "<green>Tree felling enabled."
+toggle-off: "<red>Tree felling disabled."
+preview-mode: "<gray>Preview mode set to <yellow><mode></yellow>."
+preview-disabled: "<red>Tree preview is disabled on this server."
+
+heavy-progress: "<gold>Chopping <bar> <white><percent>%"
+heavy-bar-filled: "<gold>▮"
+heavy-bar-empty: "<dark_gray>▮"
+heavy-bossbar: "<gold>Chopping <white><percent>%"
+
+tool-too-weak: "<red>Your axe is too worn to fell this tree."
+partially-protected: "<yellow>Some logs are protected and were left standing."
+cooldown: "<red>Wait <white><seconds>s</white> before felling another tree."
+
+reload-done: "<green>Configuration and language files reloaded."
+players-only: "<red>Only players can use this command."
+
+info-none: "<red>You are not looking at a block."
+info-result: "<gray>Result: <white><status></white> <dark_gray>|</dark_gray> <gray>Species: <white><species></white> <dark_gray>|</dark_gray> <gray>Logs: <white><logs></white> <dark_gray>|</dark_gray> <gray>Leaves: <white><leaves></white> <gray>(natural: <white><natural></white>)"
+status-ok: "<green>fellable"
+status-not-a-log: "not a log"
+status-placed: "<red>placed by a player"
+status-too-big: "<red>too big"
+status-not-natural: "<red>not a natural tree"
+status-not-base: "<red>not the lowest log"

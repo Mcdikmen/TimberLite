@@ -1,0 +1,38 @@
+name: TimberLite
+version: '${version}'
+main: dev.timberlite.TimberLitePlugin
+api-version: '26.1'
+folia-supported: true
+description: '${description}'
+author: Mcdikmen
+softdepend: [WorldGuard, GriefPrevention, Lands, Towny, CoreProtect]
+
+permissions:
+  timberlite.use:
+    description: Fell whole trees by breaking a log.
+    default: true
+  timberlite.toggle:
+    description: Toggle tree felling for yourself with /tl toggle.
+    default: true
+  timberlite.preview:
+    description: See and change the tree preview outline.
+    default: true
+  timberlite.bypass.heavy:
+    description: Fell heavy trees with a single hit.
+    default: op
+  timberlite.bypass.cooldown:
+    description: Ignore the felling cooldown.
+    default: op
+  timberlite.admin:
+    description: Use /tl reload and /tl info.
+    default: op
+  timberlite.*:
+    description: All TimberLite permissions.
+    default: op
+    children:
+      timberlite.use: true
+      timberlite.toggle: true
+      timberlite.preview: true
+      timberlite.bypass.heavy: true
+      timberlite.bypass.cooldown: true
+      timberlite.admin: true
